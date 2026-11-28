@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ephrem Tariku — Video Editing Portfolio</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <style>
+    :root { --bg: #0d0d0f; --card: #16161a; --border: #27272a; --text: #f4f4f6; --muted: #9ca3af; --accent: #3b82f6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { max-width: 1100px; margin: 0 auto; padding: 3.5rem 1.5rem 1.5rem; text-align: center; }
+    h1 { font-size: 2.5rem; letter-spacing: -0.03em; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+    h2 { font-size: 1.5rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .hidden { display: none !important; }
+
+    /* Buttons & Inputs */
+    .btn { background: var(--accent); color: #fff; border: none; padding: 0.65rem 1.25rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer; }
+    input, select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.6rem 0.85rem; border-radius: 6px; font-size: 0.95rem; }
+
+    /* Admin Panel */
+    .admin-box { background: var(--card); border: 1px solid #3b82f6; border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }
+    .login-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .drop-zone { border: 2px dashed var(--border); background: var(--bg); border-radius: 10px; padding: 2rem 1rem; text-align: center; cursor: pointer; margin-top: 1rem; transition: 0.2s; }
+    .drop-zone.dragover { border-color: var(--accent); background: rgba(59, 130, 246, 0.08); }
+    .upload-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+
+    /* Filters & Grid */
+    .filters { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .filter-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.45rem 1rem; border-radius: 20px; cursor: pointer; font-size: 0.85rem; }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 1.5rem; margin-bottom: 4rem; }
+    .card { background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    video { width: 100%; aspect-ratio: 16 / 9; background: #000; display: block; object-fit: contain; }
+    .card-body { padding: 1.25rem; }
+    .tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .card h3 { font-size: 1.15rem; margin: 0.3rem 0 0.5rem; }
+    .card p { color: var(--muted); font-size: 0.9rem; }
+    .delete-btn { margin-top: 1rem; background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.3rem 0.65rem; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
+    footer { text-align: center; padding: 2.5rem 1.5rem; border-top: 1px solid var(--border); color: var(--muted); }
+    .hire-btn { display: inline-block; margin-top: 1.25rem; text-decoration: none; }
+    footer h3 { color: var(--text); margin-bottom: 0.35rem; }
+    .contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+    .contact-links a { color: var(--text); text-decoration: none; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 0.5rem 1rem; font-size: 0.9rem; overflow-wrap: anywhere; }
+    .contact-links i { margin-right: 0.5rem; color: var(--accent); }
+    .contact-links a:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Ephrem Tariku — Video Editor</h1>
+    <p class="subtitle">Commercial, YouTube & Short-Form Video Editing Portfolio</p>
+    <p class="subtitle">Editing with CapCut Pro</p>
+    <a class="btn hire-btn" href="#contact">Contact Me</a>
+  </header>
+
+  <main class="container">
+    <!-- Hidden Admin Login (Appears when URL ends with #admin) -->
+    <div id="loginSection" class="admin-box hidden">
+      <h3 style="margin-bottom: 0.75rem;">Admin Login</h3>
+      <form id="loginForm" class="login-row">
+        <input type="email" id="adminEmail" placeholder="Admin Email" required>
+        <input type="password" id="adminPassword" placeholder="Password" required>
+        <button type="submit" class="btn">Sign In</button>
+      </form>
+    </div>
+
+    <!-- Admin Upload Dashboard (Appears only after signing in) -->
+    <div id="uploadSection" class="admin-box hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Upload New Video</h3>
+        <button class="btn-outline" onclick="logout()">Sign Out</button>
+      </div>
+
+      <div class="upload-fields">
+        <input type="text" id="vidTitle" placeholder="Project Title (e.g., Brand Launch)">
+        <select id="vidCategory">
+          <option value="Showreel">Showreel</option>
+          <option value="Commercial">Commercial</option>
+          <option value="YouTube">YouTube</option>
+          <option value="Music Video">Music Video</option>
+          <option value="Short-Form">Short-Form / Reels</option>
+        </select>
+        <input type="text" id="vidDesc" placeholder="Short description (optional)">
+      </div>
+
+      <div class="drop-zone" id="dropZone">
+        <p id="uploadStatus"><strong>Drag & Drop your MP4/MOV here</strong> or click to browse</p>
+        <input type="file" id="fileInput" accept="video/*" hidden>
+      </div>
+    </div>
+
+    <!-- Public Portfolio Section -->
+    <section>
+      <h2>Selected Work</h2>
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterVideos('All', this)">All</button>
+        <button class="filter-btn" onclick="filterVideos('Showreel', this)">Showreel</button>
+        <button class="filter-btn" onclick="filterVideos('Commercial', this)">Commercial</button>
+        <button class="filter-btn" onclick="filterVideos('YouTube', this)">YouTube</button>
+        <button class="filter-btn" onclick="filterVideos('Music Video', this)">Music Video</button>
+        <button class="filter-btn" onclick="filterVideos('Short-Form', this)">Short-Form / Reels</button>
+      </div>
+      <div class="grid" id="videoGrid">
+        <p style="color: var(--muted);">Loading portfolio...</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <h3>Get in Touch</h3>
+    <p>Available for freelance projects</p>
+    <div class="contact-links">
+      <a href="mailto:fgitariku176@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Email: fgitariku176@gmail.com</a>
+      <a href="https://www.instagram.com/edit_with_aaron/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram" aria-hidden="true"></i>Instagram: @edit_with_aaron</a>
+      <a href="https://www.upwork.com/freelancers/~01177bcbd84f7a067c?mp_source=share" target="_blank" rel="noopener"><i class="fa-brands fa-upwork" aria-hidden="true"></i>Hire me on Upwork</a>
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://nfrzptjbjgftdruiivse.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_9PBbKEnl_UgLkBukwAESxQ_pymXtI86';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const DROP_TEXT = '<strong>Drag & Drop your MP4/MOV here</strong> or click to browse';
+
+    let allVideos = [];
+    let isAdmin = false;
+    let isLoaded = false;
+    let isUploading = false;
+    let currentFilter = 'All';
+
+    async function init() {
+      updateAdminUI();
+      const { data: { session } } = await sb.auth.getSession();
+      isAdmin = !!session;
+      updateAdminUI();
+      loadVideos();
+    }
+
+    window.addEventListener('hashchange', updateAdminUI);
+
+    function updateAdminUI() {
+      const wantsAdmin = window.location.hash === '#admin';
+      document.getElementById('loginSection').classList.toggle('hidden', !wantsAdmin || isAdmin);
+      document.getElementById('uploadSection').classList.toggle('hidden', !isAdmin);
+      if (isLoaded) renderGrid();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value;
+      const password = document.getElementById('adminPassword').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert('Login failed: ' + error.message);
+      document.getElementById('adminPassword').value = '';
+      isAdmin = true;
+      updateAdminUI();
+    });
+
+    async function logout() {
+      await sb.auth.signOut();
+      isAdmin = false;
+      window.location.hash = '';
+      updateAdminUI();
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const statusText = document.getElementById('uploadStatus');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) uploadVideo(e.target.files[0]);
+      e.target.value = '';
+    });
+    ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
+    dropZone.addEventListener('drop', e => { if (e.dataTransfer.files[0]) uploadVideo(e.dataTransfer.files[0]); });
+
+    async function uploadVideo(file) {
+      if (isUploading) return alert('Please wait for the current upload to finish.');
+      if (!file.type.startsWith('video/')) return alert('Please select a valid video file.');
+
+      const title = document.getElementById('vidTitle').value.trim() || file.name.replace(/\.[^/.]+$/, "");
+      const category = document.getElementById('vidCategory').value;
+      const description = document.getElementById('vidDesc').value.trim() || '';
+      const filePath = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+
+      isUploading = true;
+      statusText.textContent = `Uploading ${file.name}... Please wait.`;
+
+      try {
+        const bucket = sb.storage.from('portfolio-videos');
+        const { error: uploadError } = await bucket.upload(filePath, file);
+        if (uploadError) return alert('Upload failed: ' + uploadError.message);
+
+        const { data: { publicUrl } } = bucket.getPublicUrl(filePath);
+        const { error: dbError } = await sb.from('videos').insert([{ title, category, description, video_url: publicUrl, file_path: filePath }]);
+        if (dbError) {
+          await bucket.remove([filePath]); // don't leave an orphaned file
+          return alert('Database error: ' + dbError.message);
+        }
+
+        document.getElementById('vidTitle').value = '';
+        document.getElementById('vidDesc').value = '';
+        await loadVideos();
+      } finally {
+        isUploading = false;
+        statusText.innerHTML = DROP_TEXT;
+      }
+    }
+
+    async function loadVideos() {
+      const { data, error } = await sb.from('videos').select('*').order('created_at', { ascending: false });
+      if (error) {
+        console.error(error);
+        showMessage('Could not load videos: ' + error.message);
+        return;
+      }
+      allVideos = data;
+      isLoaded = true;
+      renderGrid();
+    }
+
+    function showMessage(text) {
+      const p = document.createElement('p');
+      p.style.color = 'var(--muted)';
+      p.textContent = text;
+      document.getElementById('videoGrid').replaceChildren(p);
+    }
+
+    function filterVideos(category, button) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      button.classList.add('active');
+      if (isLoaded) renderGrid();
+    }
+
+    function renderGrid() {
+      const list = currentFilter === 'All' ? allVideos : allVideos.filter(v => v.category === currentFilter);
+      if (!list.length) return showMessage('No videos here yet.');
+      document.getElementById('videoGrid').replaceChildren(...list.map(createCard));
+    }
+
+    // textContent keeps titles and descriptions from being read as HTML
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function createCard(v) {
+      const card = el('div', 'card');
+      const video = el('video');
+      video.src = v.video_url;
+      video.controls = true;
+      video.preload = 'metadata';
+      video.playsInline = true;
+
+      const body = el('div', 'card-body');
+      body.append(el('span', 'tag', v.category), el('h3', '', v.title));
+      // hide the old automatic software label saved with earlier uploads
+      const autoLabels = ['Edited in Premiere Pro / DaVinci Resolve', 'Edited in CapCut Pro'];
+      if (v.description && !autoLabels.includes(v.description)) body.append(el('p', '', v.description));
+      if (isAdmin) {
+        const del = el('button', 'delete-btn', 'Delete');
+        del.addEventListener('click', () => deleteVideo(v));
+        body.append(del);
+      }
+      card.append(video, body);
+      return card;
+    }
+
+    async function deleteVideo(v) {
+      if (!confirm(`Delete "${v.title}"?`)) return;
+      const { data, error } = await sb.from('videos').delete().eq('id', v.id).select();
+      if (error) return alert('Delete failed: ' + error.message);
+      if (!data.length) return alert('Nothing was deleted. Check your delete policy.');
+      const { error: fileError } = await sb.storage.from('portfolio-videos').remove([v.file_path]);
+      if (fileError) alert('Entry removed, but the file was not: ' + fileError.message);
+      loadVideos();
+    }
+
+    init();
+  </script>
+</body>
+</html>
