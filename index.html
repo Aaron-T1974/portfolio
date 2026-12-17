@@ -4,24 +4,53 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ephrem Tariku — Video Editing Portfolio</title>
-  <meta name="theme-color" content="#0d0d0f">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="Ephrem Tariku — video editor for commercial, YouTube and short-form content.">
+  <link rel="canonical" href="https://aaronedits.pro.et/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aaronedits.pro.et/">
+  <meta property="og:title" content="Ephrem Tariku — Video Editing Portfolio">
+  <meta property="og:description" content="Video editor for commercial, YouTube and short-form content.">
+  <meta property="og:image" content="https://aaronedits.pro.et/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <style>
-    :root { --bg: #0d0d0f; --card: #16161a; --border: #27272a; --text: #f4f4f6; --muted: #9ca3af; --accent: #3b82f6; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    :root { --bg: #000; --card: #14161c; --border: #272a33; --text: #f4f4f6; --muted: #aab0bb; --accent: #1a7fe8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html { scroll-behavior: smooth; }
+    h1, h2, .price { font-family: "Space Grotesk", Inter, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; }
-    header { max-width: 1100px; margin: 0 auto; padding: 3.5rem 1.5rem 1.5rem; text-align: center; }
-    .logo { display: block; width: 96px; height: 96px; object-fit: contain; margin: 0 auto 1.25rem; border-radius: 22px; }
-    h1 { font-size: 2.5rem; letter-spacing: -0.03em; margin-bottom: 0.5rem; }
-    .subtitle { color: var(--muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
-    .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+    nav, header, .container { max-width: 1168px; margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+    nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 1.75rem; }
+    .nav-links a { color: #7ab4ff; text-decoration: none; padding: 0.6rem 0; }
+    header { padding-top: 4rem; padding-bottom: 2rem; }
+    h1 { font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1rem; }
+    .subtitle { color: var(--muted); font-size: 1.2rem; }
+    #showreel { margin-top: 2rem; }
+    section { margin-bottom: 5rem; scroll-margin-top: 1rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; }
+    .service h3 { color: #4a9bff; margin-bottom: 0.4rem; }
+    .service p, .package p, #about p { color: var(--muted); }
+    .package { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    .package.featured { border: 2px solid var(--accent); }
+    .package .btn { margin-top: auto; }
+    .about-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2.5rem; }
+    .about-row img { width: min(360px, 100%); height: auto; border-radius: 12px; border: 1px solid var(--border); }
+    .about-row p { flex: 1 1 260px; font-size: 1.15rem; }
+    a.btn { display: inline-block; text-decoration: none; color: #000; }
+    button.btn { color: #000; }
+    .container { max-width: 1168px; margin: 0 auto; padding: 1.5rem; }
     h2 { font-size: 1.5rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
     .hidden { display: none !important; }
 
     /* Buttons & Inputs */
-    .btn { background: var(--accent); color: #fff; border: none; padding: 0.65rem 1.25rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn { background: var(--accent); color: #000; border: none; padding: 0.65rem 1.25rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer; }
     input, select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.6rem 0.85rem; border-radius: 6px; font-size: 0.95rem; }
@@ -36,8 +65,8 @@
     /* Filters & Grid */
     .filters { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
     .filter-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.45rem 1rem; border-radius: 20px; cursor: pointer; font-size: 0.85rem; }
-    .filter-btn.active { background: var(--accent); border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 1.5rem; margin-bottom: 4rem; }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #000; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 1.5rem; }
     .card { background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
     video { width: 100%; aspect-ratio: 16 / 9; background: #000; display: block; object-fit: contain; }
     .card-body { padding: 1.25rem; }
@@ -46,8 +75,7 @@
     .card p { color: var(--muted); font-size: 0.9rem; }
     .delete-btn { margin-top: 1rem; background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.3rem 0.65rem; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
     footer { text-align: center; padding: 2.5rem 1.5rem; border-top: 1px solid var(--border); color: var(--muted); }
-    .hire-btn { display: inline-block; margin-top: 1.25rem; text-decoration: none; }
-    footer h3 { color: var(--text); margin-bottom: 0.35rem; }
+    footer h2 { color: var(--text); font-size: clamp(2rem, 5vw, 2.75rem); border: none; margin-bottom: 0.5rem; }
     .contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
     .contact-links a { color: var(--text); text-decoration: none; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 0.5rem 1rem; font-size: 0.9rem; overflow-wrap: anywhere; }
     .contact-links i { margin-right: 0.5rem; color: var(--accent); }
@@ -61,15 +89,14 @@
 </head>
 <body>
 
-  <header>
-    <img class="logo" src="logo.png?v=2" alt="Ephrem Tariku logo" width="96" height="96">
-    <h1>Ephrem Tariku — Video Editor</h1>
-    <p class="subtitle">Commercial, YouTube & Short-Form Video Editing Portfolio</p>
-    <p class="subtitle">Editing with CapCut Pro</p>
-    <a class="btn hire-btn" href="#contact">Contact Me</a>
-  </header>
+  <nav>
+    <div class="brand"><img src="mark.png" alt="" width="40" height="42">Aaron Edits</div>
+    <div class="nav-links">
+      <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a>
+    </div>
+  </nav>
 
-  <main class="container">
+  <main class="container" style="padding-top:0">
     <!-- Hidden Admin Login (Appears when URL ends with #admin) -->
     <div id="loginSection" class="admin-box hidden">
       <h3 style="margin-bottom: 0.75rem;">Admin Login</h3>
@@ -105,8 +132,14 @@
       </div>
     </div>
 
+    <header style="padding-left:0; padding-right:0">
+      <h1>Edits that keep people watching.</h1>
+      <p class="subtitle">Ephrem Tariku · Video editor for commercial, YouTube and short-form content</p>
+      <div id="showreel" class="card hidden"></div>
+    </header>
+
     <!-- Public Portfolio Section -->
-    <section>
+    <section id="work">
       <h2>Selected Work</h2>
       <div class="filters">
         <button class="filter-btn active" onclick="filterVideos('All', this)">All</button>
@@ -120,10 +153,33 @@
         <p style="color: var(--muted);">Loading portfolio...</p>
       </div>
     </section>
+
+    <section id="services" class="cards">
+      <div class="service"><h3>Commercials</h3><p>Product and brand spots cut to the beat, with color and sound.</p></div>
+      <div class="service"><h3>YouTube</h3><p>Long-form pacing, captions and graphics that hold attention.</p></div>
+      <div class="service"><h3>Reels and Shorts</h3><p>Vertical cuts with a strong first two seconds.</p></div>
+    </section>
+
+    <section id="packages">
+      <h2>Packages</h2>
+      <div class="cards">
+        <div class="package"><h3>Single video</h3><p>One edit, with revisions.</p><a class="btn" href="mailto:fgitariku176@gmail.com?subject=Single%20video">Get a quote</a></div>
+        <div class="package featured"><h3>Monthly pack</h3><p>A set of short videos every month.</p><a class="btn" href="mailto:fgitariku176@gmail.com?subject=Monthly%20pack">Get a quote</a></div>
+        <div class="package"><h3>Custom project</h3><p>Commercials and music videos.</p><a class="btn" href="mailto:fgitariku176@gmail.com?subject=Custom%20project">Let's talk</a></div>
+      </div>
+    </section>
+
+    <section id="about">
+      <h2>About me</h2>
+      <div class="about-row">
+        <img src="photo.jpg" alt="Ephrem Tariku" width="512" height="767" loading="lazy">
+        <p>I'm Ephrem, a video editor working in CapCut Pro.</p>
+      </div>
+    </section>
   </main>
 
   <footer id="contact">
-    <h3>Get in Touch</h3>
+    <h2>Have footage? Let's cut it.</h2>
     <p>Available for freelance projects</p>
     <div class="contact-links">
       <a href="mailto:fgitariku176@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Email: fgitariku176@gmail.com</a>
@@ -143,6 +199,7 @@
     let isLoaded = false;
     let isUploading = false;
     let currentFilter = 'All';
+    let drawnAsAdmin = false;
 
     async function init() {
       updateAdminUI();
@@ -158,7 +215,7 @@
       const wantsAdmin = window.location.hash === '#admin';
       document.getElementById('loginSection').classList.toggle('hidden', !wantsAdmin || isAdmin);
       document.getElementById('uploadSection').classList.toggle('hidden', !isAdmin);
-      if (isLoaded) renderGrid();
+      if (isLoaded && isAdmin !== drawnAsAdmin) renderGrid();
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -252,8 +309,19 @@
     }
 
     function renderGrid() {
-      const list = currentFilter === 'All' ? allVideos : allVideos.filter(v => v.category === currentFilter);
-      if (!list.length) return showMessage('No videos here yet.');
+      drawnAsAdmin = isAdmin;
+      // the newest "Showreel" upload plays at the top of the page
+      const reel = allVideos.find(v => v.category === 'Showreel');
+      const slot = document.getElementById('showreel');
+      slot.classList.toggle('hidden', !reel);
+      if (!reel) slot.replaceChildren();
+      else if (slot.dataset.url !== reel.video_url) slot.replaceChildren(createCard(reel).firstChild);
+      slot.dataset.url = reel ? reel.video_url : '';
+
+      let list = currentFilter === 'All' ? allVideos : allVideos.filter(v => v.category === currentFilter);
+      // visitors don't need to see the showreel twice; the admin keeps it so it can be deleted
+      if (currentFilter === 'All' && !isAdmin) list = list.filter(v => v !== reel);
+      if (!list.length) return showMessage(reel && currentFilter === 'All' ? 'More work coming soon.' : 'No videos here yet.');
       document.getElementById('videoGrid').replaceChildren(...list.map(createCard));
     }
 
@@ -268,7 +336,8 @@
     function createCard(v) {
       const card = el('div', 'card');
       const video = el('video');
-      video.src = v.video_url;
+      // #t=0.5 asks the browser to show the frame at half a second as the preview
+      video.src = v.video_url + '#t=0.5';
       video.controls = true;
       video.preload = 'metadata';
       video.playsInline = true;
