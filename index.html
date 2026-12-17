@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ephrem Tariku — Video Editing Portfolio</title>
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#050b1f">
   <meta name="description" content="Ephrem Tariku — video editor for commercial, YouTube and short-form content.">
   <link rel="canonical" href="https://aaronedits.pro.et/">
   <meta property="og:type" content="website">
@@ -19,11 +19,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <style>
-    :root { --bg: #000; --card: #14161c; --border: #272a33; --text: #f4f4f6; --muted: #aab0bb; --accent: #1a7fe8; }
+    :root { --bg: #050b1f; --card: #0d1836; --border: #22356b; --text: #f4f4f6; --muted: #b4bfdc; --accent: #1a7fe8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    #bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100lvh; z-index: -1; pointer-events: none; }
+    .brand img { mix-blend-mode: screen; }
     h1, h2, .price { font-family: "Space Grotesk", Inter, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    body { color: var(--text); line-height: 1.6; }
     nav, header, .container { max-width: 1168px; margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem; }
     nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1.5rem; }
     .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; }
@@ -95,6 +97,7 @@
   <link rel="apple-touch-icon" href="logo.png?v=2">
 </head>
 <body>
+  <canvas id="bg" aria-hidden="true"></canvas>
 
   <nav>
     <div class="brand"><img src="mark.png" alt="" width="40" height="42">Aaron Edits</div>
@@ -125,6 +128,7 @@
         <input type="text" id="vidTitle" placeholder="Project Title (e.g., Brand Launch)">
         <select id="vidCategory">
           <option value="Showreel">Showreel</option>
+          <option value="Intro">Intro (about me)</option>
           <option value="Commercial">Commercial</option>
           <option value="YouTube">YouTube</option>
           <option value="Short-Form">Short-Form / Reels</option>
@@ -150,6 +154,7 @@
       <div class="filters">
         <button class="filter-btn active" onclick="filterVideos('All', this)">All</button>
         <button class="filter-btn" onclick="filterVideos('Showreel', this)">Showreel</button>
+        <button class="filter-btn" onclick="filterVideos('Intro', this)">Intro</button>
         <button class="filter-btn" onclick="filterVideos('Commercial', this)">Commercial</button>
         <button class="filter-btn" onclick="filterVideos('YouTube', this)">YouTube</button>
         <button class="filter-btn" onclick="filterVideos('Short-Form', this)">Short-Form / Reels</button>
@@ -214,6 +219,22 @@
     let isUploading = false;
     let currentFilter = 'All';
     let drawnAsAdmin = false;
+    let markers = []; // newest first; the title holds the chosen video's id
+    const FEATURED = 'Featured';
+
+    // the video you picked, or else your newest Showreel
+    function topVideo() {
+      const chosen = markers.length && allVideos.find(v => String(v.id) === markers[0].title);
+      return chosen || allVideos.find(v => v.category === 'Showreel');
+    }
+
+    async function setTopVideo(v) {
+      const { error } = await sb.from('videos').insert([{ title: String(v.id), category: FEATURED, description: '', video_url: v.video_url, file_path: '' }]);
+      if (error) return alert('Could not set the top video: ' + error.message);
+      // only the newest choice counts, so clear the older ones
+      if (markers.length) await sb.from('videos').delete().in('id', markers.map(m => m.id));
+      await loadVideos();
+    }
 
     async function init() {
       updateAdminUI();
@@ -303,7 +324,8 @@
         showMessage('Could not load videos: ' + error.message);
         return;
       }
-      allVideos = data;
+      markers = data.filter(v => v.category === FEATURED);
+      allVideos = data.filter(v => v.category !== FEATURED);
       const firstLoad = !isLoaded;
       isLoaded = true;
       renderGrid();
@@ -326,8 +348,8 @@
 
     function renderGrid() {
       drawnAsAdmin = isAdmin;
-      // the newest "Showreel" upload plays at the top of the page
-      const reel = allVideos.find(v => v.category === 'Showreel');
+      // the chosen video plays at the top of the page
+      const reel = topVideo();
       const slot = document.getElementById('showreel');
       slot.classList.toggle('hidden', !reel);
       if (!reel) slot.replaceChildren();
@@ -335,7 +357,7 @@
       slot.dataset.url = reel ? reel.video_url : '';
 
       let list = currentFilter === 'All' ? allVideos : allVideos.filter(v => v.category === currentFilter);
-      // visitors don't need to see the showreel twice; the admin keeps it so it can be deleted
+      // visitors don't need to see the top video twice; the admin keeps it so it can be deleted
       if (currentFilter === 'All' && !isAdmin) list = list.filter(v => v !== reel);
       if (!list.length) return showMessage(reel && currentFilter === 'All' ? 'More work coming soon.' : 'No videos here yet.');
       document.getElementById('videoGrid').replaceChildren(...list.map(createCard));
@@ -369,6 +391,11 @@
       body.append(shareBtn);
       card.dataset.id = v.id;
       if (isAdmin) {
+        const top = el('button', 'btn-outline share-btn', topVideo() === v ? 'Showing at top' : 'Show at top');
+        top.type = 'button';
+        top.disabled = topVideo() === v;
+        top.addEventListener('click', () => setTopVideo(v));
+        body.append(top);
         const del = el('button', 'delete-btn', 'Delete');
         del.addEventListener('click', () => deleteVideo(v));
         body.append(del);
@@ -398,7 +425,7 @@
     function showSharedVideo() {
       const id = new URLSearchParams(window.location.search).get('v');
       if (!id) return;
-      const reel = allVideos.find(v => v.category === 'Showreel');
+      const reel = topVideo();
       const target = reel && String(reel.id) === id
         ? document.getElementById('showreel')
         : [...document.querySelectorAll('#videoGrid .card')].find(c => c.dataset.id === id);
@@ -417,10 +444,81 @@
       if (!data.length) return alert('Nothing was deleted. Check your delete policy.');
       const { error: fileError } = await sb.storage.from('portfolio-videos').remove([v.file_path]);
       if (fileError) alert('Entry removed, but the file was not: ' + fileError.message);
+      await sb.from('videos').delete().eq('category', FEATURED).eq('title', String(v.id));
       loadVideos();
     }
 
     init();
+  </script>
+
+  <script>
+    // background: drifting blue glows, rising dots and sound waves like an editing timeline
+    (() => {
+      const canvas = document.getElementById('bg');
+      const ctx = canvas.getContext('2d');
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w, h, dots;
+
+      function resize() {
+        const scale = Math.min(window.devicePixelRatio || 1, 2);
+        const newWidth = canvas.clientWidth;
+        if (newWidth !== w) dots = Array.from({ length: Math.min(90, newWidth / 14) }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.6, v: Math.random() * 0.02 + 0.008 }));
+        w = newWidth; h = canvas.clientHeight;
+        canvas.width = w * scale; canvas.height = h * scale;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        if (still) draw(0);
+      }
+
+      function glow(x, y, r, color) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(5, 11, 31, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      function draw(ms) {
+        const t = ms / 1000;
+        ctx.clearRect(0, 0, w, h);
+        const size = Math.max(w, h) * 0.55;
+        glow(w * (0.2 + 0.15 * Math.sin(t * 0.21)), h * (0.25 + 0.15 * Math.cos(t * 0.17)), size, 'rgba(26, 127, 232, 0.30)');
+        glow(w * (0.82 + 0.12 * Math.cos(t * 0.19)), h * (0.65 + 0.2 * Math.sin(t * 0.23)), size, 'rgba(70, 60, 220, 0.26)');
+        glow(w * (0.55 + 0.3 * Math.sin(t * 0.13)), h * 1.05, size * 0.7, 'rgba(200, 22, 60, 0.18)');
+
+        // waveform bars along the bottom
+        for (let x = 0; x < w; x += 9) {
+          const level = Math.abs(Math.sin(x * 0.021 + t * 1.7) * Math.sin(x * 0.0067 - t * 0.9));
+          const bar = 6 + level * 90;
+          ctx.fillStyle = `rgba(74, 155, 255, ${0.08 + level * 0.22})`;
+          ctx.fillRect(x, h - bar, 4, bar);
+        }
+
+        // two flowing sound waves
+        [['rgba(74, 155, 255, 0.35)', 0.72, 1], ['rgba(232, 40, 90, 0.22)', 0.78, -1.3]].forEach(([color, base, speed]) => {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 6) {
+            const y = h * base + Math.sin(x * 0.008 + t * speed) * 38 * Math.sin(x * 0.0023 + t * 0.4);
+            x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = 'rgba(160, 200, 255, 0.55)';
+        dots.forEach(d => {
+          const y = ((d.y - t * d.v) % 1 + 1) % 1;
+          ctx.beginPath();
+          ctx.arc(d.x * w, y * h, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function loop(ms) { draw(ms); requestAnimationFrame(loop); }
+      window.addEventListener('resize', resize);
+      resize();
+      if (!still) requestAnimationFrame(loop);
+    })();
   </script>
 </body>
 </html>
